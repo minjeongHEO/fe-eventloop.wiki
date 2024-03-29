@@ -70,6 +70,9 @@ JavaScript에서 this의 값은 함수가 호출되는 방식에 따라 달라�
   
   따라서 <b>화살표 함수는 실행될 때의 컨텍스트에 영향을 받지 않는다.<b> 
 
+요약하자면, 스코프는 코드가 작성될 때 결정되며 변수의 접근성을 관리하는 반면,  
+this는 함수 호출 방식에 따라 결정되지만, 화살표 함수에서는 선언될 때의 this가 화살표 함수 내부에서 사용되는 this로 고정된다.
+
  <br>
 
 ### ✒ 속성의 값이 있는지 확인할 때
@@ -89,8 +92,74 @@ JavaScript에서 this의 값은 함수가 호출되는 방식에 따라 달라�
 이 방법은 속성이 존재하지 않는 것과 속성의 값이 "falsy"인 것  
 (예: false, 0, "", null, undefined, NaN) 사이의 차이를 명확하게 구분한다.
 
-💡💡 
+💡💡 `Object.prototype.hasOwnProperty.call()`
 
+앗 근데 hasOwnProperty 를 쓰면 안되는 이유가 있다고...???  
+[참고 블로그](https://velog.io/@jay/be-carefule-use-hasownproperty)  
+
+`Object.prototype.hasOwnProperty.call()`을 사용하는 이유는,  
+
+JavaScript에서 객체의 메서드나 속성은 오버라이드(덮어쓰기)될 수 있다.  
+(오버라이드는 객체에 이미 존재하는 메서드나 속성을 새로운 값으로 재정의할 때 발생)  
+
+예를 들어, 모든 JavaScript 객체는 Object.prototype으로부터 메서드를 상속받는다.  
+이에 포함된 hasOwnProperty 메서드는 위에서 설명한 것 처럼,    
+객체가 특정 속성을 자신의 직접적인 속성으로 갖고 있는지 확인하는 데 사용되는데,  
+
+개발자가 특정 객체에서 hasOwnProperty를 다른 함수로 오버라이드하는 경우가 생길 수가 있다.  
+
+```js
+const obj = {
+  hasOwnProperty: function (prop) {
+    console.log(`내가 만든 hasOwnProperty 메서드: ${prop}`);
+    // 원래의 Object.prototype.hasOwnProperty를 호출하고 싶다면 여기서 호출해야 함
+  },
+};
+
+// 이제 obj.hasOwnProperty()를 호출하면, 오버라이드한 함수가 실행.
+obj.hasOwnProperty('test'); // "내가 만든 hasOwnProperty 메서드: test" 를 출력
+```
+<u>정리하자면!</u>  
+오버라이드된 hasOwnProperty 메서드 대신 Object.prototype에 있는 원본 hasOwnProperty 메서드를 호출하기 위해서이다.  
+
+오버라이드되지 않았다면, 직접 obj.hasOwnProperty('prop')을 호출해도 전혀 문제가 없다.   
+하지만 JavaScript에서는 객체를 다루면서 어떤 객체가 Object.prototype의 hasOwnProperty 메서드를 오버라이드했는지 미리 알 수 없는 경우가 많고,   
+특히 외부 라이브러리나 다른 개발자가 작성한 객체를 다룰 때는 더욱 그렇다.  
+
+이러한 불확실성 때문에, 안전하게 `hasOwnProperty`를 사용하고 싶을 때는 `Object.prototype.hasOwnProperty.call(obj, 'prop')` 방식을 사용해야한다.
+
+<br>
+
+### ✒ call과 bind
+
+- call 메서드
+  함수를 즉시 호출하면서 <b>첫 번째 인자로 주어진 값을 this로 바인딩</b>하고, <b>이후의 인자들은 호출할 함수의 매개변수로 전달</b>된다.  
+  call을 사용하면, <b>함수를 즉시 실행하면서 명시적으로 this 컨텍스트를 설정</b>할 수 있다.
+
+  ```js
+  function greet() {
+    console.log(`Hello, I am ${this.name}!`);
+  }
+
+  const person = { name: 'Woody' };
+  greet.call(person); // "Hello, I am Woody!" 출력
+  ```
+
+- bind 메서드  
+  함수의 <b>this 값을 영구히 바꿀 수 있는 새로운 함수를 반환</b>한다.  
+  bind를 사용하면, 함수를 바로 호출하지 않고 <b>this 바인딩을 변경한 새로운 함수를 생성</b>할 수 있다. 
+  이렇게 반환된 함수는 나중에 호출될 수 있다.
+
+  ```js
+  function greet() {
+    console.log(`Hello, I am ${this.name}!`);
+  }
+
+  const person = {name: 'Woody'};
+  const boundGreet = greet.bind(person);
+  boundGreet(); // "Hello, I am Woody!" 출력
+
+  ```
 <br>
 
 ### ✒ 객체의 key를 기준으로 반복(iterate)하는 방법
@@ -99,6 +168,8 @@ JavaScript에서 객체의 키를 기준으로 반복(iterate)하는 방법은 �
 
 JavaScript에서 객체의 키나 값에 접근하는 방법은 여러 가지가 있으며, 각각의 방법은 다른 목적이나 사용 사례에 적합합니다.  
 여기에서는 `Object.keys()`를 포함한 몇 가지 방법과 각 방법의 특징을 설명하겠습니다.  
+
+<br>
 
 ### 1. `Object.keys()`
 
