@@ -52,6 +52,11 @@ JavaScript에서 this의 값은 함수가 호출되는 방식에 따라 달라�
 그 화살표 함수 내부의 this는 addEventListener를 호출한 스코프의 this,  
 즉 SubmitHandler 인스턴스를 정확히 가리키게 된다.
 
+![image](https://github.com/codesquad-members-2024/fe-eventloop/assets/96780693/fd708830-399a-45aa-b78a-9aef49512b08)  
+
+![image](https://github.com/codesquad-members-2024/fe-eventloop/assets/96780693/02121516-1e16-4b4a-8e48-c0c6fb35a457)
+
+
 <br>
 
 ### ✒ scope와 this
