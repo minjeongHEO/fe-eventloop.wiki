@@ -229,4 +229,30 @@ for (let key in parseNode) {
 **👎단점**: 객체의 프로토타입 체인을 통해 상속된 속성도 순회할 수 있으므로,  
             보통 `hasOwnProperty`를 사용하여 객체 자신의 속성인지 확인하는 추가 작업이 필요하다.
 
+<br>
+
+### ✒ 고차함수안에서 await  
+```js
+async EventLoopControl() {
+  this.callBacks.forEach(async (callBack, idx) => {
+    await this.runEvent(callback, idx);
+  });
+}
+```
+🔽 
+```js
+async EventLoopControl() {
+  for (const [idx, callback] of this.callBacks.entries()) {
+    await this.runEvent(callback, idx);
+  }
+}
+```
+고차 함수(예: forEach, map, filter 등) 내에서 async/await를 사용하는 것이 "안 되는" 것은 아니지만,   
+이렇게 사용했을 때 종종 기대와 다른 결과를 얻게 되는 주된 이유는   
+
+고차 함수를 사용할 때 내부에 async 함수를 전달하면, 이 함수들은 각각 별도의 비동기 작업을 시작하는데  
+고차 함수 자체는 이러한 비동기 작업들이 언제 완료될지를 기다리지 않고, 즉시 다음 코드로 진행한다.   
+
+이는 <b>고차 함수가 비동기 함수들이 반환하는 프로미스를 자동으로 처리하지 않기 때문</b>이다.
+
 
