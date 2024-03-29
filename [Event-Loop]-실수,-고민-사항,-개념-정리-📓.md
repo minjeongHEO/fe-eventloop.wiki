@@ -1,5 +1,5 @@
 
-### ✒ this
+### ✒ 일반 함수를 이벤트 핸들러로 전달하여 콜백 함수를 실행할 때의 this
  
 `class SubmitHandler` 의 메서드에서  
 addEventListener로 일반 함수를 이벤트 핸들러로 전달하여 콜백 함수를 실행하려고 했다.  
@@ -23,7 +23,7 @@ export default class SubmitHandler {
     new EventLoopHandler(this.callBacks, this.classNames);
  };
 ```
-//이벤트 핸들러 내부의 this는 해당 이벤트 리스너가 부착된 DOM 요소를 가리키게된다.
+// 이벤트 핸들러 내부의 this는 해당 이벤트 리스너가 부착된 DOM 요소를 가리키게 된다.
 
 💥 <b>이 때 `this.createParseCode()`를 함수로 인식을 못하는 에러가 발생했다.</b>  
 <i>this.parseCode is not a function at HTMLFormElement.handleFormSubmit</i>
@@ -52,6 +52,24 @@ JavaScript에서 this의 값은 함수가 호출되는 방식에 따라 달라�
 그 화살표 함수 내부의 this는 addEventListener를 호출한 스코프의 this,  
 즉 SubmitHandler 인스턴스를 정확히 가리키게 된다.
 
+<br>
+
+### ✒ scope와 this
+
+- <b>스코프</b>는 변수가 어디서 접근 가능한지를 결정하며, 이는 <b>코드가 작성되는 시점(선언될 때)에 결정</b>된다.  
+  반면에,  
+- <b>this</b> 키워드는 <b>함수가 실행될 때 결정</b>되는데, 이는 함수가 어떻게 호출되었는지에 따라 달라진다.   
+
+  일반 함수에서 this는 기본적으로 전역 객체(브라우저에서는 window, Node.js에서는 global)를 가리키거나,  
+  함수가 어떤 객체의 메소드로 호출될 경우 그 객체를 가리킨다. 
+
+  ❗ 하지만, 화살표 함수(arrow function)에서는 this가 조금 다르게 동작한다.  
+
+  화살표 함수는 자신을 둘러싼 외부 스코프의 this 값을 "캡처"하여 사용한다.  
+  화살표 함수가 선언될 때의 this 값이 화살표 함수 내부에서 사용되는 this의 값으로 고정된다는 의미이다.  
+  
+  따라서 <b>화살표 함수는 실행될 때의 컨텍스트에 영향을 받지 않는다.<b> 
+
  <br>
 
 ### ✒ 속성의 값이 있는지 확인할 때
@@ -70,6 +88,8 @@ JavaScript에서 this의 값은 함수가 호출되는 방식에 따라 달라�
 
 이 방법은 속성이 존재하지 않는 것과 속성의 값이 "falsy"인 것  
 (예: false, 0, "", null, undefined, NaN) 사이의 차이를 명확하게 구분한다.
+
+💡💡 
 
 <br>
 
